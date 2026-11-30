@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="log-audit banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a0c"/>
+      <stop offset="0.55" stop-color="#12060a"/>
+      <stop offset="1" stop-color="#1a0508"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff2a3c"/>
+      <stop offset="1" stop-color="#8b0e1e"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0192f"/>
+      <stop offset="1" stop-color="#6e0a16"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+
+  <!-- faint circuit traces -->
+  <g stroke="#c8102e" stroke-width="1" opacity="0.16" fill="none">
+    <path d="M0 120 H180 V60 H340"/>
+    <path d="M0 300 H120 V360 H260"/>
+    <path d="M1200 90 H1020 V150 H900"/>
+    <path d="M1200 330 H1080 V270 H960"/>
+    <path d="M620 400 V330 H760 V280"/>
+  </g>
+  <g fill="#ff2a3c" opacity="0.35">
+    <circle cx="340" cy="60" r="4"/>
+    <circle cx="260" cy="360" r="4"/>
+    <circle cx="900" cy="150" r="4"/>
+    <circle cx="960" cy="270" r="4"/>
+    <circle cx="760" cy="280" r="4"/>
+  </g>
+
+  <!-- faint log lines -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8a8f98" opacity="0.55">
+    <text x="60" y="52">Nov 30 10:01:02 web01 sshd[1101]: Failed password for root from 203.0.113.45</text>
+    <text x="60" y="76">Nov 30 10:02:05 web01 sshd[1110]: Accepted password for root from 203.0.113.45</text>
+  </g>
+
+  <!-- shield with check -->
+  <g transform="translate(90,130)">
+    <path d="M75 0 L140 24 V80 C140 125 110 155 75 170 C40 155 10 125 10 80 V24 Z" fill="url(#shield)" stroke="#ff2a3c" stroke-width="2"/>
+    <path d="M75 14 L126 33 V80 C126 114 102 139 75 152 C48 139 24 114 24 80 V33 Z" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+    <path d="M48 78 L68 98 L104 56" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- title -->
+  <text x="270" y="215" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="700" fill="#f5f5f5" letter-spacing="-2">log-audit</text>
+  <text x="272" y="262" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="400" fill="#c8102e" letter-spacing="3">SECURITY AUDIT FOR SYSTEM &amp; AUTH LOGS</text>
+
+  <!-- divider -->
+  <rect x="270" y="290" width="620" height="2" fill="url(#crimson)"/>
+
+  <text x="272" y="330" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#9aa0a8">brute force · sudo · off-hours · unseen IPs · web probes</text>
+
+  <!-- right-side terminal chip -->
+  <g transform="translate(950,140)">
+    <rect x="0" y="0" width="190" height="120" rx="10" fill="#000000" fill-opacity="0.55" stroke="#c8102e" stroke-opacity="0.5"/>
+    <text x="16" y="32" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#ff2a3c">🔴 CRITICAL 1</text>
+    <text x="16" y="58" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#ff8a3c">🟠 HIGH     5</text>
+    <text x="16" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#e8c832">🟡 MEDIUM   7</text>
+    <text x="16" y="110" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#6aa8ff">🔵 LOW      4</text>
+  </g>
+</svg>

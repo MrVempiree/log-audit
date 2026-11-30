@@ -1,0 +1,19 @@
+# sample-web-access.log — SYNTHETIC example data for log-audit
+# Combined log format. All IPs are RFC 5737 documentation addresses.
+# No real user data. Generated 2026-11-30.
+#
+# Scenarios in this file:
+#   1. Normal browsing from 192.0.2.10
+#   2. sqlmap scanner user-agent from 203.0.113.45
+#   3. Probing of /.env and /.git/ from 203.0.113.45 (404s)
+#   4. /wp-login.php probe from 203.0.113.45 that returns 200
+203.0.113.45 - - [30/Nov/2026:10:05:00 +0000] "GET /index.html HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.10 - - [30/Nov/2026:09:02:11 +0000] "GET /dashboard HTTP/1.1" 200 8432 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+192.0.2.10 - - [30/Nov/2026:09:03:20 +0000] "POST /api/login HTTP/1.1" 200 210 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+203.0.113.45 - - [30/Nov/2026:10:05:12 +0000] "GET /products?id=1 UNION SELECT 1,2,3 HTTP/1.1" 500 312 "-" "sqlmap/1.7.2#stable (https://sqlmap.org)"
+203.0.113.45 - - [30/Nov/2026:10:05:20 +0000] "GET /.env HTTP/1.1" 404 178 "-" "sqlmap/1.7.2#stable (https://sqlmap.org)"
+203.0.113.45 - - [30/Nov/2026:10:05:28 +0000] "GET /.git/config HTTP/1.1" 404 178 "-" "sqlmap/1.7.2#stable (https://sqlmap.org)"
+203.0.113.45 - - [30/Nov/2026:10:05:40 +0000] "GET /wp-login.php HTTP/1.1" 200 4521 "-" "sqlmap/1.7.2#stable (https://sqlmap.org)"
+203.0.113.45 - - [30/Nov/2026:10:06:02 +0000] "GET /phpmyadmin/ HTTP/1.1" 404 178 "-" "Mozilla/5.0 (compatible; Nmap Scripting Engine)"
+198.51.100.23 - - [30/Nov/2026:03:15:01 +0000] "GET /admin HTTP/1.1" 403 190 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.10 - - [30/Nov/2026:16:00:00 +0000] "GET /settings HTTP/1.1" 200 3011 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"

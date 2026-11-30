@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Console entry point: `log-audit` (also runnable as `python3 -m log_audit`)."""
+
+import sys
+
+from log_audit.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())

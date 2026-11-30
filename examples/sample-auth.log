@@ -1,0 +1,35 @@
+# sample-auth.log — SYNTHETIC example data for log-audit
+# All IPs are RFC 5737 documentation addresses (203.0.113.0/24,
+# 198.51.100.0/24). No real user data. Generated 2026-11-30.
+#
+# Scenarios in this file:
+#   1. Normal daytime logins from the office IP (allowlisted in config)
+#   2. Brute force: 6 failed logins for root/admin from 203.0.113.45
+#   3. Successful login after failures from 203.0.113.45
+#   4. Off-hours login at 03:14 from 198.51.100.23
+#   5. sudo to root by lavish, including after a failed sudo auth
+#   6. Credential stuffing: 5 different usernames from 203.0.113.99
+Nov 30 09:02:11 web01 sshd[1011]: Accepted password for lavish from 192.0.2.10 port 51234 ssh2
+Nov 30 09:02:11 web01 sshd[1011]: pam_unix(sshd:session): session opened for user lavish by (uid=0)
+Nov 30 09:15:40 web01 sshd[1042]: Accepted publickey for deploy from 192.0.2.10 port 51240 ssh2
+Nov 30 09:20:03 web01 sudo: lavish : TTY=pts/0 ; PWD=/home/lavish ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Nov 30 10:01:02 web01 sshd[1101]: Failed password for root from 203.0.113.45 port 4444 ssh2
+Nov 30 10:01:09 web01 sshd[1102]: Failed password for root from 203.0.113.45 port 4445 ssh2
+Nov 30 10:01:16 web01 sshd[1103]: Failed password for admin from 203.0.113.45 port 4446 ssh2
+Nov 30 10:01:23 web01 sshd[1104]: Failed password for root from 203.0.113.45 port 4447 ssh2
+Nov 30 10:01:31 web01 sshd[1105]: Failed password for invalid user ubuntu from 203.0.113.45 port 4448 ssh2
+Nov 30 10:01:38 web01 sshd[1106]: Failed password for root from 203.0.113.45 port 4449 ssh2
+Nov 30 10:02:05 web01 sshd[1110]: Accepted password for root from 203.0.113.45 port 4450 ssh2
+Nov 30 10:02:05 web01 sshd[1110]: pam_unix(sshd:session): session opened for user root by (uid=0)
+Nov 30 11:30:00 web01 sshd[1201]: Failed password for test from 203.0.113.99 port 5551 ssh2
+Nov 30 11:30:04 web01 sshd[1202]: Failed password for guest from 203.0.113.99 port 5552 ssh2
+Nov 30 11:30:08 web01 sshd[1203]: Failed password for oracle from 203.0.113.99 port 5553 ssh2
+Nov 30 11:30:12 web01 sshd[1204]: Failed password for postgres from 203.0.113.99 port 5554 ssh2
+Nov 30 11:30:16 web01 sshd[1205]: Failed password for admin from 203.0.113.99 port 5555 ssh2
+Nov 30 14:45:22 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=lavish uid=1000 euid=0 tty=/dev/pts/1 ruser=lavish rhost= user=lavish
+Nov 30 14:46:10 web01 sudo: lavish : TTY=pts/1 ; PWD=/home/lavish ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Nov 30 03:14:55 web01 sshd[1301]: Accepted password for lavish from 198.51.100.23 port 60111 ssh2
+Nov 30 03:14:55 web01 sshd[1301]: pam_unix(sshd:session): session opened for user lavish by (uid=0)
+Nov 30 16:00:00 web01 sshd[1401]: Accepted password for lavish from 192.0.2.10 port 51300 ssh2
+Nov 30 16:30:00 web01 sshd[1402]: Failed password for root from 203.0.113.77 port 6001 ssh2
+Nov 30 16:30:05 web01 sshd[1403]: Failed password for root from 203.0.113.77 port 6002 ssh2
