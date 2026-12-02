@@ -82,14 +82,55 @@ class TestCli(unittest.TestCase):
         self.assertIn("No suspicious activity detected", out)
 
     def test_state_file_suppresses_repeat_new_ip(self):
+        # The sample web log has one benign IP (198.51.100.23, only a
+        # plain GET /admin) and one attacker IP (203.0.113.45, scanner
+        # user-agent + sensitive paths). The benign IP is recorded as
+        # known after its first run; the attacker IP is not, so it keeps
+        # being flagged new_ip until it is allowlisted.
         with tempfile.TemporaryDirectory() as tmp:
             state = os.path.join(tmp, "state.json")
             _, out1 = run_cli([WEB_LOG, "--config", CONFIG,
                                "--state-file", state, "--fail-on", "never"])
-            self.assertIn("First-seen source IP", out1)
+            self.assertIn("First-seen source IP 198.51.100.23", out1)
+            self.assertIn("First-seen source IP 203.0.113.45", out1)
             _, out2 = run_cli([WEB_LOG, "--config", CONFIG,
                                "--state-file", state, "--fail-on", "never"])
-            self.assertNotIn("First-seen source IP", out2)
+            self.assertNotIn("First-seen source IP 198.51.100.23", out2)
+            self.assertIn("First-seen source IP 203.0.113.45", out2)
+
+    def test_state_file_does_not_launder_attacker_ips(self):
+        """An IP that triggered a finding is never recorded as known, so
+        it keeps being flagged new_ip on every run; a benign IP is
+        flagged only on its first run."""
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "auth.log")
+            with open(log, "w", encoding="utf-8") as handle:
+                for minute in range(6):
+                    handle.write(
+                        "Nov 30 10:00:0%d web01 sshd[1]: Failed password "
+                        "for root from 203.0.113.9 port 22 ssh2\n" % minute)
+                handle.write(
+                    "Nov 30 09:02:11 web01 sshd[2]: Accepted password for "
+                    "alice from 192.0.2.5 port 22 ssh2\n")
+            state = os.path.join(tmp, "state.json")
+
+            def new_ip_addresses(argv):
+                _, out = run_cli(argv)
+                data = json.loads(out)
+                return {f["ip"] for f in data["findings"]
+                        if f["rule"] == "new_ip"}
+
+            argv = [log, "--state-file", state, "--format", "json",
+                    "--year", "2026", "--fail-on", "never"]
+            first = new_ip_addresses(argv)
+            self.assertEqual(first, {"203.0.113.9", "192.0.2.5"})
+            second = new_ip_addresses(argv)
+            # The brute-force IP is still new; the benign login is not.
+            self.assertEqual(second, {"203.0.113.9"})
+            with open(state, encoding="utf-8") as handle:
+                saved = json.load(handle)
+            self.assertIn("192.0.2.5", saved)
+            self.assertNotIn("203.0.113.9", saved)
 
     def test_missing_file_exits_2(self):
         code, _ = run_cli(["/tmp/no-such-log-audit-file.log"])

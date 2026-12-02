@@ -67,8 +67,14 @@ def parse_syslog_timestamp(mon: str, day: str, time_str: str,
     if month is None:
         return None
     year = year if year is not None else datetime.now().year
-    hour, minute, second = (int(part) for part in time_str.split(":"))
-    return datetime(year, month, int(day), hour, minute, second)
+    try:
+        hour, minute, second = (int(part) for part in time_str.split(":"))
+        return datetime(year, month, int(day), hour, minute, second)
+    except ValueError:
+        # Impossible calendar values (e.g. "Nov 32", "Feb 99", "25:99:99")
+        # come from corrupt or hostile log lines: skip the line instead of
+        # killing the whole run.
+        return None
 
 
 def parse_web_timestamp(raw: str) -> Optional[datetime]:
@@ -139,6 +145,12 @@ def parse_web_line(line: str) -> Optional[LogEvent]:
     ts = parse_web_timestamp(match.group("ts"))
     if ts is None:
         return None
+    try:
+        size = None if match.group("size") == "-" else int(match.group("size"))
+    except ValueError:
+        # Non-numeric size (e.g. a corrupt or hostile log line): the line
+        # does not match the access-log format, so skip it.
+        return None
     user = match.group("user")
     return LogEvent(
         timestamp=ts, kind="web", ip=match.group("ip"),
@@ -147,7 +159,7 @@ def parse_web_line(line: str) -> Optional[LogEvent]:
             "method": match.group("method"),
             "path": match.group("path"),
             "status": int(match.group("status")),
-            "size": None if match.group("size") == "-" else int(match.group("size")),
+            "size": size,
             "referrer": match.group("referrer") or "",
             "user_agent": match.group("ua") or "",
         },

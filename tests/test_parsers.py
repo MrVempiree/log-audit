@@ -67,6 +67,20 @@ class TestSyslogTimestamp(unittest.TestCase):
             parse_syslog_timestamp("Mar", "5", "00:00:01", year=2026),
             datetime(2026, 3, 5, 0, 0, 1))
 
+    def test_impossible_day_returns_none_instead_of_crashing(self):
+        # Day 32 / 99 and Feb 30 are not real calendar days: a corrupt or
+        # hostile log line used to raise ValueError and kill the run.
+        self.assertIsNone(
+            parse_syslog_timestamp("Nov", "32", "10:01:02", year=2026))
+        self.assertIsNone(
+            parse_syslog_timestamp("Nov", "99", "10:01:02", year=2026))
+        self.assertIsNone(
+            parse_syslog_timestamp("Feb", "30", "10:01:02", year=2026))
+
+    def test_impossible_time_returns_none(self):
+        self.assertIsNone(
+            parse_syslog_timestamp("Nov", "30", "25:99:99", year=2026))
+
 
 class TestAuthParser(unittest.TestCase):
     def test_failed_password(self):
@@ -149,6 +163,21 @@ class TestWebParser(unittest.TestCase):
     def test_bad_line_returns_none(self):
         self.assertIsNone(parse_web_line("garbage line"))
         self.assertIsNone(parse_web_line(""))
+
+    def test_non_numeric_size_returns_none_instead_of_crashing(self):
+        # A corrupt size field used to raise ValueError in int(size) and
+        # kill the run; the line is now skipped like any unrecognised one.
+        self.assertIsNone(parse_web_line(
+            '203.0.113.45 - - [30/Nov/2026:10:05:12 +0000] "GET /x HTTP/1.1" '
+            '200 abc'))
+        # ...and a bad size among good lines does not stop the good ones.
+        events = parse_lines([
+            '203.0.113.45 - - [30/Nov/2026:10:05:12 +0000] "GET /x HTTP/1.1" '
+            '200 abc',
+            WEB_COMMON,
+        ])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].extra["size"], 8432)
 
     def test_bad_timestamp_returns_none(self):
         self.assertIsNone(parse_web_timestamp("not-a-date"))

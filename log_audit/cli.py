@@ -84,7 +84,10 @@ def build_parser() -> argparse.ArgumentParser:
                              "current year)")
     parser.add_argument("--state-file", default=None,
                         help="JSON file tracking first-seen IPs across runs; "
-                             "IPs already in it are not flagged as new")
+                             "IPs already in it are not flagged as new. "
+                             "IPs that trigger a finding are never recorded "
+                             "as known, so an attacker IP keeps being "
+                             "flagged until it is allowlisted.")
     parser.add_argument("--fail-on", choices=("low", "medium", "high",
                                               "critical", "never"),
                         default="high",
@@ -177,9 +180,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(output)
 
     # Persist first-seen IPs so the next run only flags genuinely new ones.
+    # IPs that triggered a finding are NOT recorded as known: an attacker
+    # IP seen once must not be laundered into a "known" host by appearing
+    # in the state file -- it keeps being flagged new_ip on every run
+    # until an admin allowlists it or adds it to known_ips in the config.
+    # (The new_ip finding itself does not block recording: it is the
+    # first-sighting alert, not evidence of malice. And IPs already in
+    # the state file stay there -- they are genuinely known, just also
+    # suspicious in this run -- their other findings still fire.)
     if args.state_file:
+        flagged_ips = {f.ip for f in findings
+                       if f.ip and f.rule != "new_ip"}
         _save_state(args.state_file,
-                    {e.ip for e in events if e.ip} | known_ips)
+                    ({e.ip for e in events if e.ip} | known_ips) - flagged_ips)
 
     if args.fail_on != "never":
         threshold = SEVERITY_RANK[args.fail_on]

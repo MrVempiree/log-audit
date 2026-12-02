@@ -28,13 +28,16 @@ Markdown. **Python standard library only — nothing to install.**
 
 ## Install
 
-Requires Python 3.11+. No dependencies.
+Requires Python 3.11+. No dependencies — standard library only.
 
 ```bash
 git clone https://github.com/MrVempiree/log-audit.git
 cd log-audit
-# no pip install needed — standard library only
+pip install .
 ```
+
+That installs the `log-audit` command; without installing, run it as
+`python3 -m log_audit` from the repo root instead.
 
 ## Usage
 
@@ -52,7 +55,9 @@ python3 -m log_audit /var/log/auth.log --since 24h
 python3 -m log_audit /var/log/auth.log --format json --output report.json
 python3 -m log_audit /var/log/auth.log --format markdown --output report.md
 
-# Track first-seen IPs across runs (only genuinely new IPs are flagged)
+# Track first-seen IPs across runs (only genuinely new IPs are flagged).
+# An IP that triggers a finding is never recorded as known, so an
+# attacker IP keeps being flagged until it is allowlisted.
 python3 -m log_audit /var/log/auth.log --state-file ~/.log-audit-state.json
 
 # Exit code: 1 when a finding of at least the given severity exists (default: high)
@@ -123,8 +128,8 @@ log-audit/
 
 ## Verified status
 
-- **82 tests, 82 passing** — run with `python3 -m unittest discover` on
-  2026-11-30 (Python 3.12.3). Coverage: parsers for each log format, every
+- **88 tests, 88 passing** — run with `python3 -m pytest -q` on
+  2026-12-02 (Python 3.12.3). Coverage: parsers for each log format, every
   detector with positive and negative cases, report generation (terminal /
   JSON / Markdown), config loading, and end-to-end CLI runs against the
   bundled fixtures.

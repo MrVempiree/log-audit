@@ -99,5 +99,38 @@ class TestParseSince(unittest.TestCase):
             parse_since("yesterday")
 
 
+    def test_string_threshold_is_rejected(self):
+        # A string like "5" used to reach int(...) in the detectors and
+        # crash (or silently change meaning) at scan time.
+        with tempfile.NamedTemporaryFile("w", suffix=".json",
+                                        delete=False) as handle:
+            json.dump({"brute_force_threshold": "5"}, handle)
+            path = handle.name
+        try:
+            with self.assertRaises(ValueError):
+                load_config(path)
+        finally:
+            os.unlink(path)
+
+    def test_float_and_bool_numerics_are_rejected(self):
+        for bad in ({"brute_force_threshold": 5.0},
+                    {"brute_force_threshold": True},
+                    {"work_hours_start": 25},
+                    {"work_hours_end": 0},
+                    {"work_hours_start": 22, "work_hours_end": 6},
+                    {"brute_force_threshold": 0},
+                    {"allowlisted_ips": "192.0.2.10"},
+                    {"known_ips": [123]}):
+            with tempfile.NamedTemporaryFile("w", suffix=".json",
+                                            delete=False) as handle:
+                json.dump(bad, handle)
+                path = handle.name
+            try:
+                with self.assertRaises(ValueError, msg=str(bad)):
+                    load_config(path)
+            finally:
+                os.unlink(path)
+
+
 if __name__ == "__main__":
     unittest.main()
